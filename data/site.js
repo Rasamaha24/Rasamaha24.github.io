@@ -57,11 +57,11 @@ window.PLACES = [
 
 // Project tags as Mars districts and night-sky constellations.
 window.DISTRICTS = {
-  space:    { district: "Orbit",    star: "Orbita",   structure: "Dome" },
-  robotics: { district: "Machines", star: "Machina",  structure: "Rover" },
-  hardware: { district: "Hardware", star: null,       structure: "Works" },
-  startups: { district: "Ventures", star: "Mercator", structure: "Hab" },
-  research: { district: "Research", star: "Studium",  structure: "Lab" },
-  software: { district: "Software", star: "Codex",    structure: "Array" },
-  service:  { district: "Service",  star: "Caritas",  structure: "Depot" },
+  space:    { district: "Orbit",    star: "Orbita",   structure: "Dome", blurb: "Launch pad and tracking station. Things built to leave the planet." },
+  robotics: { district: "Machines", star: "Machina",  structure: "Rover", blurb: "The workshop and the arena. Robots, some of which fight." },
+  hardware: { district: "Hardware", star: null,       structure: "Works", blurb: "Boards, enclosures and everything that needed a soldering iron." },
+  startups: { district: "Ventures", star: "Mercator", structure: "Hab", blurb: "Hab towers and a landing pad. Companies and the people who fund them." },
+  research: { district: "Research", star: "Studium",  structure: "Lab", blurb: "The observatory and the lab. Questions I chased for their own sake." },
+  software: { district: "Software", star: "Codex",    structure: "Array", blurb: "Server halls and antennas. Code that runs the rest of the colony." },
+  service:  { district: "Service",  star: "Caritas",  structure: "Depot", blurb: "Greenhouses and the supply depot. Work done for other people." },
 };

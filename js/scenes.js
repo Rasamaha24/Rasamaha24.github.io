@@ -80,18 +80,84 @@
       return { fx: .7, fy: .5 };
     },
 
-    mars() { // dusk on Mars: blue sunset, dome colony, rover
+    mars(dist) { // dusk on Mars: blue sunset, dome colony (or one district), rover
       seed = 5; sky(0, 118, ["#160a1c", "#2a1430", "#4a1f33", "#7a3238", "#b0553e", "#d27a52", "#e9a36d"], 1.2); stars(40, 50);
       for (let u = -9; u <= 9; u++) for (let v = -9; v <= 9; v++) { const d = Math.hypot(u, v); if (d < 9 && BY[(v + 40) % 4][(u + 40) % 4] > d * 1.6) px(48 + u, 100 + v, "#9fc4ff"); } rect(46, 98, 4, 4, "#e6f1ff");
       rect(150, 26, 3, 2, "#c9a28a"); px(151, 25, "#e0bfa5");
       for (let q = 0; q < W; q++) { const h = 104 + Math.round(vn(q / 30, 3) * 14) - (q > 60 && q < 120 ? 10 : 0); for (let w = h; w < 122; w++) px(q, w, "#8a3f2a"); }
       for (let q = 0; q < W; q++) { const h = 118 + Math.round(vn(q / 18, 7) * 8); for (let w = h; w < H; w++) { const n = fbm(q / 10, w / 6); px(q, w, pick(n * .8 + (H - w) / 400, ["#5a2519", "#6e2f22", "#8c4430", "#a8553a"], q, w)); } }
-      const cx = 236, cy = 150, r = 36;
-      for (let u = -r; u <= r; u++) for (let v = -r; v <= 0; v++) { const d = Math.hypot(u, v); if (d > r) continue; let c = d > r - 1.5 ? "#bfe7ff" : (u % 8 === 0 || v % 7 === 0) ? "#5f7f8f" : "#173a3a";
-        if (d < r - 2 && v > -14 && fbm((cx + u) / 4, (cy + v) / 3) > .5) c = (u + v) % 3 ? "#4f9a5a" : "#7fcf6a"; if (d < r - 2 && v < -24 && R() < .05) c = "#ffe9a8"; px(cx + u, cy + v, c); }
-      rect(180, 140, 22, 12, "#d9d2c3"); rect(182, 143, 3, 3, "#ffcf7a"); rect(188, 143, 3, 3, "#ffcf7a"); rect(194, 143, 3, 3, "#9fd8ff"); rect(202, 145, 14, 3, "#a9a195");
-      rect(276, 142, 26, 10, "#d9d2c3"); rect(279, 145, 3, 3, "#ffcf7a"); rect(286, 145, 3, 3, "#ffcf7a"); rect(270, 146, 8, 3, "#a9a195");
-      for (let k = 0; k < 3; k++) { for (let u = 0; u < 9; u++) for (let v = 0; v < 4; v++) px(172 + k * 11 + u, 166 + v - u * .25, (u + v) % 3 ? "#26357a" : "#6fe3ff"); rect(176 + k * 11, 169, 1, 4, "#5a5a5a"); }
+      // ---------- districts: one themed set piece per project field ----------
+      const G = 152, blink = (a, b, c, ms, off = "#3a1a14") => anims.push(t => px(a, b, (t / ms | 0) % 2 ? c : off));
+      const windows = (x0, y0, w, h, step, cols) => { for (let a = x0; a < x0 + w; a += step) for (let b = y0; b < y0 + h; b += step) if (R() < .7) px(a, b, cols[(R() * cols.length) | 0]); };
+      const MD = {
+        space() { // Orbit: launch pad, rocket, tracking dish
+          for (let w = 88; w < G; w += 1) { rect(246, w, 1, 1, "#6b6f7a"); rect(252, w, 1, 1, "#6b6f7a"); if (w % 6 === 0) rect(246, w, 7, 1, "#6b6f7a"); if (w % 6 === 3) { px(248, w, "#6b6f7a"); px(250, w, "#6b6f7a"); } }
+          rect(253, 108, 6, 1, "#6b6f7a"); rect(253, 124, 6, 1, "#6b6f7a");
+          rect(259, 96, 9, 54, "#eef0f4"); rect(266, 96, 2, 54, "#c4c8d2"); for (let k = 0; k < 6; k++) rect(260 + k / 2, 90 + k, 8 - k, 1, k < 3 ? "#ff5a3c" : "#eef0f4");
+          rect(259, 118, 9, 3, "#ff5a3c"); rect(255, 140, 4, 10, "#c4c8d2"); rect(268, 140, 4, 10, "#c4c8d2"); rect(261, 102, 2, 2, "#26357a");
+          rect(238, G - 2, 44, 4, "#55505a"); rect(236, G + 2, 48, 2, "#3a353e");
+          for (let k = 0; k < 9; k++) px(263 + Math.sin(k) * 4, G + 4 + k * .4, k % 2 ? "#e9a36d" : "#d27a52");
+          rect(199, 132, 3, 20, "#8a8f9a"); for (let a = 0; a < Math.PI; a += .05) { const q = 200 + Math.cos(a + 2.4) * 13, w = 126 + Math.sin(a + 2.4) * 7; rect(q, w, 2, 2, "#d9dde6"); }
+          rect(193, 120, 1, 7, "#8a8f9a"); px(193, 119, "#ffd479");
+          rect(286, 138, 22, 14, "#d9d2c3"); windows(289, 141, 17, 6, 4, ["#ffcf7a", "#9fd8ff"]);
+          blink(249, 86, "#ff5a5a", 500); blink(193, 119, "#ffd479", 900, "#8a8f9a");
+        },
+        robotics() { // Machines: quonset workshop, combat arena with two bots
+          for (let u = -24; u <= 24; u++) for (let v = -24; v <= 0; v++) { const d = Math.hypot(u, v * 1.15); if (d > 24) continue; px(204 + u, G + v, d > 23 ? "#c4c8d2" : u % 6 === 0 ? "#8a8f9a" : "#a9adb8"); }
+          rect(196, G - 13, 16, 13, "#1a1410"); rect(198, G - 11, 12, 11, "#3a2a14"); for (let k = 0; k < 12; k += 3) px(199 + k, G - 10, "#ffcf7a");
+          rect(240, G - 4, 64, 12, "#3a3236"); rect(240, G - 4, 64, 1, "#bdb8a8"); for (let a = 240; a <= 304; a += 8) rect(a, G - 9, 1, 6, "#bdb8a8"); rect(240, G - 9, 64, 1, "#8a8582");
+          rect(296, 112, 2, 36, "#e9c46a"); rect(276, 112, 22, 2, "#e9c46a"); rect(280, 114, 1, 14, "#8a8582"); rect(277, 128, 7, 3, "#e9c46a");
+          const bots = [[256, G], [284, G + 3]];
+          anims.push(t => { const ph = t / 380;
+            const a = [256 + Math.sin(ph) * 8, G + 1 + Math.cos(ph * .7) * 2], b = [284 + Math.sin(ph * 1.3 + 2) * 7, G + 2 + Math.sin(ph) * 2];
+            rect(a[0], a[1], 6, 3, "#ff5f87"); px(a[0] + ((t / 60 | 0) % 6), a[1] - 1, "#ffffff");
+            rect(b[0], b[1], 6, 3, "#5ef1ff"); rect(b[0] + 6, b[1] + 1, 2, 1, "#bdb8a8");
+            if (Math.abs(a[0] - b[0]) < 9) for (let k = 0; k < 5; k++) px((a[0] + b[0]) / 2 + 3 + Math.sin(t + k * 9) * 4, a[1] - 2 - k % 3, k % 2 ? "#ffd479" : "#ffffff"); });
+          blink(204, G - 25, "#ff5a5a", 700, "#c4c8d2");
+        },
+        startups() { // Ventures: hab towers with neon, landing pad and shuttle
+          [[188, 30, "#ff8ad8"], [206, 46, "#5ef1ff"], [226, 24, "#c792ff"]].forEach(([x0, h, neon], i) => {
+            rect(x0, G - h, 16, h, i === 1 ? "#2b2540" : "#352d48"); rect(x0, G - h, 16, 1, "#6a5a8a"); windows(x0 + 2, G - h + 4, 13, h - 6, 3, ["#ffcf7a", "#ffe9a8", "#9fd8ff", "#2b2540"]);
+            rect(x0 + 3, G - h - 5, 10, 3, "#14101c"); anims.push(t => rect(x0 + 4, G - h - 4, 8, 1, (t / (450 + i * 170) | 0) % 3 ? neon : "#3a2a48")); });
+          for (let u = -22; u <= 22; u++) for (let v = -4; v <= 4; v++) if ((u / 22) ** 2 + (v / 4) ** 2 < 1) px(280 + u, G + 2 + v, Math.abs((u / 22) ** 2 + (v / 4) ** 2 - .85) < .1 ? "#ffd479" : "#4a4450");
+          rect(277, G, 1, 4, "#ffd479"); rect(283, G, 1, 4, "#ffd479"); rect(277, G + 2, 7, 1, "#ffd479");
+          rect(266, G - 12, 26, 9, "#e9e6d8"); rect(290, G - 10, 4, 5, "#c4c8d2"); rect(268, G - 10, 3, 3, "#9fd8ff"); rect(262, G - 9, 4, 6, "#bdb8a8"); rect(270, G - 3, 2, 4, "#8a8582"); rect(286, G - 3, 2, 4, "#8a8582");
+          blink(292, G - 14, "#ff5a5a", 600);
+        },
+        research() { // Research: observatory, lab module, ice drill
+          rect(198, G - 16, 32, 16, "#d9d2c3"); for (let u = -16; u <= 16; u++) for (let v = -16; v <= 0; v++) if (u * u + v * v <= 256) px(214 + u, G - 16 + v, u * u + v * v > 225 ? "#ffffff" : "#c4c8d2");
+          rect(212, G - 32, 5, 16, "#14101c"); rect(213, G - 38, 3, 10, "#3a3a44"); rect(212, G - 40, 5, 3, "#5a5a66"); rect(202, G - 12, 3, 3, "#ffcf7a");
+          rect(242, G - 12, 48, 12, "#e9e6d8"); rect(242, G - 12, 48, 2, "#bdb8a8"); for (let a = 246; a < 288; a += 6) rect(a, G - 8, 3, 3, R() < .75 ? "#9fd8ff" : "#ffcf7a");
+          rect(236, G - 7, 6, 3, "#a9a195"); rect(268, G - 22, 1, 10, "#8a8582"); rect(264, G - 24, 9, 2, "#8a8582");
+          rect(300, G - 18, 1, 18, "#bdb8a8"); rect(294, G - 18, 13, 1, "#bdb8a8"); rect(294, G - 18, 1, 18, "#8a8582"); rect(306, G - 18, 1, 18, "#8a8582"); rect(299, G - 2, 3, 6, "#e9c46a");
+          anims.push(t => { const b = (t / 1200 % 1); rect(268, G - 27, 1, 3, "#8a8582"); px(268 + Math.round(Math.cos(t / 400) * 3), G - 26, "#e9e6d8"); px(300, G + 3 + Math.round(b * 3), "#ffd479"); });
+          blink(214, G - 41, "#9fd8ff", 800, "#5a5a66");
+        },
+        software() { // Software: server halls with blinking racks, radiator fins, antenna array
+          for (let k = 0; k < 4; k++) { const x0 = 182 + k * 22; rect(x0, G - 24, 18, 24, "#1c1a2a"); rect(x0, G - 24, 18, 2, "#3a3656"); rect(x0 + 2, G - 20, 14, 18, "#0e0d18"); }
+          const leds = []; for (let k = 0; k < 4; k++) for (let a = 0; a < 6; a++) for (let b = 0; b < 8; b++) leds.push([184 + k * 22 + 2 + a * 2, G - 18 + b * 2, R()]);
+          anims.push(t => leds.forEach(([a, b, r], i) => px(a, b, hash(i, t / 220 | 0) < .35 + r * .3 ? (r < .15 ? "#ff5f87" : "#7dffb3") : "#1f3a2c")));
+          for (let a = 274; a < 306; a += 3) rect(a, G - 30, 2, 30, a % 2 ? "#8a8f9a" : "#6b6f7a"); rect(273, G - 31, 34, 1, "#c4c8d2");
+          [[192, G - 34], [214, G - 38], [236, G - 34]].forEach(([a, b]) => { rect(a, b + 4, 1, 8, "#8a8f9a"); for (let u = -4; u <= 4; u++) px(a + u, b + 2 + Math.round((u * u) / 6), "#d9dde6"); px(a, b, "#ffd479"); });
+          rect(182, G - 26, 88, 1, "#3a3656");
+        },
+        service() { // Service: greenhouse tunnels, supply depot, people
+          [[186, 0], [214, 1], [242, 2]].forEach(([x0, i]) => { for (let u = 0; u < 24; u++) for (let v = 0; v < 10; v++) { const top = 10 - Math.round(Math.sqrt(Math.max(0, 1 - ((u - 12) / 12) ** 2)) * 10); if (v < top) continue;
+            px(x0 + u, G - 10 + v, v === top ? "#bfe7ff" : u % 4 === 0 ? "#5f7f8f" : (u + v + i) % 3 ? "#4f9a5a" : "#7fcf6a"); } });
+          [[274, 0], [282, 0], [278, -6], [290, 0]].forEach(([a, b]) => { rect(a, G - 6 + b, 7, 6, "#c9915a"); rect(a, G - 6 + b, 7, 1, "#e0b07a"); px(a + 3, G - 3 + b, "#8a5a2a"); });
+          rect(300, G - 24, 1, 24, "#c9cfd9"); rect(301, G - 24, 8, 5, "#ffe066"); rect(301, G - 21, 8, 1, "#5ef1ff");
+          const ppl = [[230, 0], [262, 1]];
+          anims.push(t => ppl.forEach(([a, i]) => { const x0 = a + Math.round(Math.sin(t / 900 + i * 2) * 6); rect(x0, G - 5, 3, 4, "#eef2ff"); px(x0 + 1, G - 4, "#ffcf7a"); px(x0, G - 1 + (t / 200 | 0) % 2, "#c9cfd9"); px(x0 + 2, G - (t / 200 | 0) % 2, "#c9cfd9"); }));
+        },
+      };
+      if (dist && MD[dist]) MD[dist](); else {
+        const cx = 236, cy = 150, r = 36;
+        for (let u = -r; u <= r; u++) for (let v = -r; v <= 0; v++) { const d = Math.hypot(u, v); if (d > r) continue; let c = d > r - 1.5 ? "#bfe7ff" : (u % 8 === 0 || v % 7 === 0) ? "#5f7f8f" : "#173a3a";
+          if (d < r - 2 && v > -14 && fbm((cx + u) / 4, (cy + v) / 3) > .5) c = (u + v) % 3 ? "#4f9a5a" : "#7fcf6a"; if (d < r - 2 && v < -24 && R() < .05) c = "#ffe9a8"; px(cx + u, cy + v, c); }
+        rect(180, 140, 22, 12, "#d9d2c3"); rect(182, 143, 3, 3, "#ffcf7a"); rect(188, 143, 3, 3, "#ffcf7a"); rect(194, 143, 3, 3, "#9fd8ff"); rect(202, 145, 14, 3, "#a9a195");
+        rect(276, 142, 26, 10, "#d9d2c3"); rect(279, 145, 3, 3, "#ffcf7a"); rect(286, 145, 3, 3, "#ffcf7a"); rect(270, 146, 8, 3, "#a9a195");
+        for (let k = 0; k < 3; k++) { for (let u = 0; u < 9; u++) for (let v = 0; v < 4; v++) px(172 + k * 11 + u, 166 + v - u * .25, (u + v) % 3 ? "#26357a" : "#6fe3ff"); rect(176 + k * 11, 169, 1, 4, "#5a5a5a"); }
+      }
       // the rover is a sprite: it drives toward the cursor and leaves tracks
       let rx = 246, tgt = 246, dir = 1, odo = 0; const ry = 186, tracks = new Set(); for (let k = 0; k < 40; k += 3) tracks.add(rx - 4 - k);
       anims.push(t => {

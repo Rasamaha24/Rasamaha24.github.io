@@ -4,7 +4,7 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const { SITE, PLACES, PROJECTS, TAGS, DISTRICTS } = window;
   const stage = $("#stage"), cv = $("#bg"), labels = $("#labels"), view = $("#view");
-  let current = null, info = { fx: .5, fy: .5 }, T = { s: 1, ox: 0, oy: 0 };
+  let current = null, currentKey = "", info = { fx: .5, fy: .5 }, T = { s: 1, ox: 0, oy: 0 };
   const toCanvas = (cx, cy) => [(cx - T.ox) / T.s, (cy - T.oy) / T.s];
 
   // ---------- scene fit: cover the window, crop around the scene's focus ----------
@@ -96,8 +96,9 @@
       PROJECTS.forEach(p => p.tags.forEach(t => counts[t] = (counts[t] || 0) + 1));
       const list = d ? PROJECTS.filter(p => p.tags.includes(d)) : PROJECTS;
       const chip = (t, label, n) => `<a class="chip px ${t === d || (!t && !d) ? "on" : ""}" href="#/projects${t ? "?d=" + t : ""}">${label} ${n}</a>`;
-      return `<section><div class="eyebrow px">03 · Mars · Projects · 225M km</div><h2>The colony.</h2>
-        <p class="lead">Every structure here is something I built. Pick a district.</p>
+      const D = d && DISTRICTS[d];
+      return `<section><div class="eyebrow px">03 · Mars · Projects · 225M km</div><h2>The colony${D ? ` · <em>${D.district}</em>` : ""}.</h2>
+        <p class="lead">${D ? esc(D.blurb) : "Every structure here is something I built. Pick a district."}</p>
         <div class="chips">${chip("", "All", PROJECTS.length)}${Object.keys(TAGS).filter(t => counts[t] && t !== "hardware").map(t => chip(t, district(t), counts[t])).join("")}</div></section>
         <section class="cards">${list.map(p => `<a class="card panel" data-tags="${p.tags.join(",")}" href="${projUrl(p)}"><div class="top2 px"><span>${(DISTRICTS[p.tags[0]] || {}).structure || "Site"} / ${esc(p.year)}</span><span class="badge ${p.status}">${p.status}</span></div>
           <h3>${esc(p.title)}</h3><p>${esc(p.blurb)}</p><div class="tags px">${p.tags.map(t => `<span>${district(t)}</span>`).join("")}${(p.proof || []).slice(0, 1).map(s => `<span class="star">★ ${esc(s)}</span>`).join("")}</div></a>`).join("")}</section>`;
@@ -211,7 +212,9 @@
     const [path, qs] = location.hash.replace(/^#\/?/, "").split("?"), q = new URLSearchParams(qs || "");
     const [seg, sub] = path.split("/");
     const place = PLACES.find(p => p.route === (seg || "")) || PLACES[0];
-    const sceneArg = place.id === "sky" ? PROJECTS : place.id === "nebula" ? SITE.log : null;
+    const proj = place.id === "mars" && sub ? PROJECTS.find(p => p.id === decodeURIComponent(sub)) : null;
+    const sceneArg = place.id === "sky" ? PROJECTS : place.id === "nebula" ? SITE.log : place.id === "mars" ? (proj ? proj.tags[0] : q.get("d") || "") : null;
+    const key = place.id + ":" + (place.id === "mars" ? sceneArg : "");
     const html = place.id === "mars" && sub ? PAGES.project(decodeURIComponent(sub)) : PAGES[place.id](q);
     setMenu(false); chrome(place);
     document.title = place.id === "earth" ? SITE.name : `${(sub && PROJECTS.find(p => p.id === sub) || {}).title || place.pg} · ${SITE.name}`;
@@ -220,8 +223,8 @@
       stage.classList.toggle("dim", place.id === "mars" && !!sub);
       scrollTo(0, 0); requestAnimationFrame(linkCards); view.focus({ preventScroll: true });
     };
-    if (place === current) { swap(); return; }
-    const first = current === null; current = place;
+    if (key === currentKey) { swap(); return; }
+    const first = current === null; current = place; currentKey = key;
     const paint = () => {
       info = Scene.draw(cv, place.id, sceneArg);
       if (info.labels) skyLabels(info.labels); else labels.innerHTML = "";
