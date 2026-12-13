@@ -139,7 +139,11 @@ a:focus-visible, button:focus-visible, .card:focus-visible, .chip:focus-visible,
 .hot:focus-visible { outline: 2px dashed var(--accent); }
 .menu-panel a:focus-visible { outline: none; background: rgba(255,255,255,.12); box-shadow: inset 3px 0 0 var(--accent); }
 .skip { position: fixed; z-index: 10; left: 12px; top: -60px; background: #e9e6d8; color: #14161b; padding: 10px 14px; transition: top .15s; } .skip:focus { top: 12px; }
-.keysbtn { background: none; border: 1px solid var(--line); color: var(--dim); font: 10px "Silkscreen"; width: 20px; height: 18px; padding: 0; margin-left: 6px; } .keysbtn:hover { color: #eef2ff; border-color: var(--accent); }
+.keysbtn { background: none; border: 1px solid var(--accent); color: var(--accent); font: 11px "Silkscreen"; height: 20px; padding: 0 7px; margin-left: 8px; cursor: pointer; } .keysbtn b { font-size: 13px; } .keysbtn:hover { color: #eef2ff; background: rgba(255,255,255,.06); }
+.keysbtn.ping { animation: keysping 1.6s ease-in-out infinite; }
+@keyframes keysping { 0%,100% { box-shadow: 0 0 0 0 transparent; } 50% { box-shadow: 0 0 10px 2px var(--accent); color: #eef2ff; } }
+@media (prefers-reduced-motion: reduce) { .keysbtn.ping { animation: none; } }
+#rx .rxbtn { margin-top: 10px; font-size: 11px; }
 kbd { font: 11px "DM Mono", monospace; border: 1px solid var(--line); border-bottom-width: 2px; padding: 0 5px; color: #eef2ff; text-transform: none; }
 .list.keys .k { min-width: 92px; }
 @media (max-width: 760px) { .keysbtn { display: none; } }

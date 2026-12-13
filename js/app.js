@@ -68,8 +68,9 @@
     const here = PLACES.indexOf(place);
     menu.innerHTML = PLACES.map((p, i) => `<a href="#/${p.route}" class="${i === here ? "on" : ""}"><span class="dot" style="background:${p.c}"></span><span class="nm">0${i + 1} ${p.n} · ${p.pg}</span><span class="ds">${p.ds}</span></a>`).join("");
     $("#track").innerHTML = PLACES.map((p, i) => (i ? `<span class="seg ${i <= here ? "done" : ""}"></span>` : "") +
-      (i === here ? `<span class="ship" aria-current="page">▶ <b>${p.n}</b></span>` : `<a href="#/${p.route}">${p.n}</a>`)).join("") + `<button class="keysbtn" title="Keyboard shortcuts" aria-label="Keyboard shortcuts">?</button>`;
+      (i === here ? `<span class="ship" aria-current="page">▶ <b>${p.n}</b></span>` : `<a href="#/${p.route}">${p.n}</a>`)).join("") + `<button class="keysbtn ping" title="Keyboard shortcuts" aria-label="Keyboard shortcuts"><b>?</b> keys</button>`;
     $("#track .keysbtn").onclick = () => $("#keys").showModal();
+    try { if (localStorage.getItem("mm-keys")) $("#track .keysbtn").classList.remove("ping"); } catch (e) {}
     document.body.style.setProperty("--accent", place.acc[0]); document.body.style.setProperty("--accent2", place.acc[1]);
   }
 
@@ -166,6 +167,25 @@
     setTimeout(function type() { rx.querySelector(".px").textContent = "Ground station · 1550 nm · RX"; out.textContent = text.slice(0, ++i) + (i < text.length ? "▌" : "");
       if (i < text.length) setTimeout(type, 55); else setTimeout(() => rx.hidden = true, 7000); }, 1300);
   };
+  // first visit: the satellite receives a transmission pointing at the flight controls (desktop only, once per browser)
+  function guideBeacon() {
+    if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    try { if (localStorage.getItem("mm-guide")) return; localStorage.setItem("mm-guide", "1"); } catch (e) { return; }
+    setTimeout(() => {
+      if (!current || current.id !== "earth") return;
+      const sat = (info.hot || []).find(h => h.id === "sat"); if (!sat) return;
+      Scene.trigger("tx"); $("#track .keysbtn")?.classList.add("ping");
+      const rx = $("#rx"), x = T.ox + (sat.x + sat.w / 2) * T.s, y = T.oy + (sat.y + sat.h) * T.s;
+      rx.hidden = false; rx.style.left = Math.min(innerWidth - 300, Math.max(12, x + sat.w * T.s / 2 + 18)) + "px"; rx.style.top = Math.max(70, Math.min(innerHeight - 170, y - sat.h * T.s - 40)) + "px";
+      rx.innerHTML = `<div class="px" style="color:var(--dim)">Satellite · incoming from ground control…</div><div class="rxt"></div>`;
+      const out = rx.querySelector(".rxt"), text = "▸ Welcome aboard. Press ? for flight controls."; let i = 0;
+      setTimeout(function type() { rx.querySelector(".px").textContent = "Satellite · RX from ground control"; out.textContent = text.slice(0, ++i) + (i < text.length ? "▌" : "");
+        if (i < text.length) return setTimeout(type, 45);
+        rx.insertAdjacentHTML("beforeend", `<button class="pill px rxbtn">Open controls</button>`);
+        rx.querySelector(".rxbtn").onclick = () => { rx.hidden = true; $("#keys").showModal(); };
+        setTimeout(() => rx.hidden = true, 9000); }, 1300);
+    }, 1600);
+  }
   const EGGS = {
     sat: uplink,
     lander: () => { Scene.trigger("hop"); toast("<b>1/6 g.</b> On the Moon a hop this size takes almost two seconds."); },
@@ -233,7 +253,9 @@
     };
     if (first) paint(); else { stage.classList.add("warp"); labels.classList.add("warp"); setTimeout(paint, 300); }
   }
+  $("#keys").addEventListener("toggle", e => { if (e.newState === "open") { try { localStorage.setItem("mm-keys", "1"); } catch (_) {} $("#track .keysbtn")?.classList.remove("ping"); } });
   addEventListener("hashchange", route);
   route();
+  guideBeacon();
   setInterval(() => { const el = $("#clock"); if (el) el.textContent = "Chicago " + chicago(); }, 15000);
 })();
