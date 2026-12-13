@@ -9,7 +9,7 @@ window.SITE = {
     title: "Building a future for <em>eudaimonia.</em>",
     body: "A wildfire-detection payload for a small satellite, the receiver for our CubeSat's laser downlink, and battlebots for fun and some extra chaos in my life.",
     building: "PULSE-A receiver",
-    stats: [["$25k", "NASA grant for TORCH"], ["1st", "UChicago combat robotics"], ["1st", "Make MIT 2026, Sustainability track"]],
+    stats: [["$25k", "NASA grant for TORCH"], ["1st", "Make MIT 2026, Sustainability track"], ["$350k+", "raised for Khan Academy Ukraine"]],
   },
 
   about: [
