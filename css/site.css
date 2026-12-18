@@ -147,3 +147,29 @@ a:focus-visible, button:focus-visible, .card:focus-visible, .chip:focus-visible,
 kbd { font: 11px "DM Mono", monospace; border: 1px solid var(--line); border-bottom-width: 2px; padding: 0 5px; color: #eef2ff; text-transform: none; }
 .list.keys .k { min-width: 92px; }
 @media (max-width: 760px) { .keysbtn { display: none; } }
+
+/* ---------- contact: ground station console ---------- */
+.contact { max-width: 600px; }
+.txform label { display: block; color: var(--accent); margin-bottom: 14px; font-size: 12px; }
+.txform .lblt { color: var(--accent); font-size: 12px; margin-bottom: 8px; }
+.txform .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.txform input, .txform textarea { display: block; width: 100%; margin-top: 6px; background: #070814; border: 2px solid var(--line); color: #eef2ff; font: 15px "DM Mono", monospace; padding: 9px 10px; outline: none; resize: vertical; }
+.txform input:focus, .txform textarea:focus { border-color: var(--accent); box-shadow: 0 0 14px rgba(255,111,145,.25); }
+.txform .bands { margin-bottom: 14px; } .txform .bands .chip { cursor: pointer; font-size: 11px; }
+.txrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.txrow .meter { color: var(--dim); font-size: 11px; }
+.txbtn { background: var(--accent); color: #14161b; border-color: var(--accent); cursor: pointer; }
+.txlog { margin-top: 12px; min-height: 18px; font-size: 11px; color: #ffe0ea; word-break: break-all; } .txlog a { color: var(--accent2); text-decoration: underline; }
+textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 760px) { .txform .row2 { grid-template-columns: 1fr; gap: 0; } }
+/* Christmas list button on Earth + #/gifts page */
+.home { position: relative; }
+.giftbtn { position: absolute; top: -18px; right: 18px; display: inline-flex; align-items: center; gap: 8px; padding: 7px 11px; background: #1a1020; border: 2px solid #c4463c; color: #ffd479; font-size: 11px; box-shadow: 4px 4px 0 rgba(0,0,0,.45); transition: transform .1s; animation: giftbob 2.4s ease-in-out infinite; }
+.giftbtn:hover { transform: translate(-1px, -2px); border-color: #ffd479; animation: none; }
+.giftbtn svg { image-rendering: pixelated; }
+@keyframes giftbob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .giftbtn { animation: none; } }
+.cards.gifts { max-width: 960px; }
+.card.gift .tags span { color: var(--accent); border-color: var(--accent); }
+.card.gift.big { border-color: #ffd479; }
+.card.gift { background: rgba(12,10,26,.9); }

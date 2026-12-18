@@ -27,6 +27,24 @@
   const pick = (lum, ramp, q, w) => ramp[Math.max(0, Math.min(ramp.length - 1, Math.floor(lum * ramp.length + (BY[w % 4][q % 4] / 16 - .5))))];
 
   const SCENES = {
+    gifts() { // winter night: a pixel tree with presents, falling snow
+      seed = 52; sky(0, 165, ["#05060f", "#0a0d22", "#111a3a", "#18254a", "#223358"], 1.3);
+      stars(160, 150, ["#eef2ff", "#9fd8ff", "#ffe6b0"]);
+      for (let q = 0; q < W; q++) { const h = 150 + Math.round(vn(q / 30, 3) * 10); for (let w = h; w < H; w++) px(q, w, pick(fbm(q / 12, w / 6) * .6 + (w - h) / 200, ["#cfd8ec", "#b4c0dc", "#93a2c6", "#6f7fa8"], q, w)); }
+      const tx = 212, ty = 54; // tree tip
+      for (let w = 0; w < 92; w++) { const tier = w < 30 ? w : w < 60 ? w - 18 : w - 34, half = Math.round(tier * .62) + 1;
+        for (let u = -half; u <= half; u++) px(tx + u, ty + w, (u + w) % 7 === 0 ? "#2f7a4a" : u < -half * .4 ? "#1d5233" : "#25643f"); }
+      rect(tx - 4, ty + 92, 9, 10, "#4a3226");
+      const bulbs = ["#ff5a5a", "#ffd479", "#9fd8ff", "#ff8fd0"];
+      for (let i = 0; i < 26; i++) { const w = 6 + (R() * 84 | 0), half = Math.round((w < 30 ? w : w < 60 ? w - 18 : w - 34) * .62); const b = [tx + Math.round((R() * 2 - 1) * half), ty + w, bulbs[i % 4]];
+        px(b[0], b[1], b[2]); const ph = R() * 6.28; anims.push(t => px(b[0], b[1], Math.sin(t / 400 + ph) > 0 ? b[2] : "#25643f")); }
+      bright(tx, ty - 2, "#ffd479");
+      const box = (bx, by, w, h, c, r) => { rect(bx, by, w, h, c); rect(bx + (w >> 1), by, 2, h, r); rect(bx, by + (h >> 1), w, 2, r); px(bx + (w >> 1) - 1, by - 1, r); px(bx + (w >> 1) + 2, by - 1, r); };
+      box(186, 140, 16, 13, "#c4463c", "#ffd479"); box(222, 136, 20, 17, "#3c6ec4", "#eef2ff"); box(204, 145, 12, 9, "#ffd479", "#c4463c"); box(244, 146, 11, 8, "#7a4ac4", "#7fffd4");
+      const flakes = Array.from({ length: 70 }, () => [R() * W, R() * H, .15 + R() * .35, R() * 6.28]);
+      anims.push(t => flakes.forEach(f => { const y = (f[1] + t / 1000 * 14 * f[2] * 3) % H, xx = (f[0] + Math.sin(t / 1400 + f[3]) * 4 + W) % W; px(xx, y, f[2] > .35 ? "#ffffff" : "#c7d3ee"); }));
+      return { fx: .62, fy: .55 };
+    },
     earth() { // CubeSat laser downlink over Earth's limb
       seed = 8; rect(0, 0, W, H, "#0b0e1f"); stars(130, 200, ["#eef2ff", "#8090c0", "#6fe3ff"]);
       const cx = 170, cy = 560, r = 400;
@@ -248,6 +266,56 @@
       trig.flare = () => { flare = now(); };
       hot.push({ id: "star", x: 46, y: 24, w: 56, h: 56, tip: "Poke the star" });
       return { fx: .6, fy: .55 };
+    },
+
+    station() { // back home: a deep-space dish on a desert mesa at night, the Milky Way overhead
+      seed = 31; sky(0, 150, ["#05060f", "#0a0c1f", "#12153a", "#1d1f4d", "#2e2a5c", "#4a3566"], 1.5);
+      // Milky Way: a dithered diagonal band
+      for (let w = 0; w < 140; w++) for (let q = 0; q < W; q++) { const d = Math.abs((w - 150) + q * .55) / 34, n = fbm(q / 11, w / 9);
+        if (d < 1 && n * (1 - d) > .3 + BY[w % 4][q % 4] / 40) px(q, w, n * (1 - d) > .46 ? "#8c86c4" : "#3e3a78"); }
+      stars(230, 145, ["#eef2ff", "#b7a6e0", "#9fd8ff", "#ffe6b0"]);
+      // far mesas, near desert
+      for (let q = 0; q < W; q++) { const h = 128 + Math.round(vn(q / 40, 5) * 12) - (q > 20 && q < 110 ? 12 * (vn(q / 9, 2) > .35 ? 1 : 0) : 0); for (let w = h; w < 152; w++) px(q, w, w === h ? "#3a2f52" : "#1f1a34"); }
+      for (let q = 0; q < W; q++) { const h = 146 + Math.round(vn(q / 22, 9) * 6); for (let w = h; w < H; w++) { const n = fbm(q / 10, w / 5); px(q, w, pick(n * .7 + (w - h) / 260, ["#17121f", "#231a2a", "#33243a", "#4a3242"], q, w)); } }
+      // saguaro-ish silhouettes (Texas would say yucca)
+      [[34, 172, 22], [292, 166, 16]].forEach(([a, b, h]) => { rect(a, b - h, 3, h, "#0d0a14"); rect(a - 4, b - h * .6, 2, h * .35, "#0d0a14"); rect(a - 4, b - h * .3, 6, 2, "#0d0a14"); rect(a + 5, b - h * .75, 2, h * .3, "#0d0a14"); rect(a + 2, b - h * .48, 5, 2, "#0d0a14"); });
+      // the dish: pedestal, yoke, tilted bowl, feed struts
+      const DX = 214, DY = 112, ln = (a, b, c, d, col) => { const n = Math.max(Math.abs(c - a), Math.abs(d - b)) | 0; for (let i = 0; i <= n; i++) px(a + (c - a) * i / n, b + (d - b) * i / n, col); };
+      rect(DX - 9, 150, 18, 22, "#5d5f72"); rect(DX - 9, 150, 4, 22, "#74778c"); rect(DX - 13, 170, 26, 4, "#3c3d4c"); rect(DX - 4, 126, 8, 26, "#8b8ea4"); rect(DX - 4, 126, 2, 26, "#b9bccc");
+      rect(DX - 10, 124, 20, 4, "#6c6f84");
+      const ang = -.62, ca = Math.cos(ang), sa = Math.sin(ang), A = 40, B = 13;
+      for (let v = -44; v <= 44; v++) for (let u = -44; u <= 44; u++) { const p = u * ca + v * sa, q2 = -u * sa + v * ca, e = (p / A) ** 2 + (q2 / B) ** 2;
+        if (e > 1) continue; const rim = e > .8, inner = q2 < 0;
+        px(DX + u, DY + v, rim ? "#e9edf5" : inner ? pick(.3 + (p / A + 1) * .35, ["#8f94ad", "#a9aec6", "#c9cde0", "#dfe3f0"], u + 50, v + 50) : "#6f7389"); }
+      // back ribs show below the rim
+      for (let k = -3; k <= 3; k++) ln(DX + k * 9 * ca, DY + k * 9 * sa, DX + k * 6 * ca + 4, DY + k * 6 * sa + 12, "#4a4d60");
+      const F = [DX - 26, DY - 34];
+      ln(DX - A * ca, DY - A * sa, F[0], F[1], "#c9cde0"); ln(DX + A * ca, DY + A * sa, F[0], F[1], "#c9cde0"); ln(DX - 5, DY - 6, F[0], F[1], "#a9aec6");
+      rect(F[0] - 2, F[1] - 2, 5, 5, "#e9edf5"); px(F[0], F[1] - 3, "#ff6f91");
+      // control hut with a lit window, cable to the dish
+      rect(78, 156, 40, 18, "#2d2840"); rect(76, 153, 44, 4, "#453d5c"); rect(86, 161, 9, 6, "#ffcf7a"); rect(100, 161, 9, 6, "#ffcf7a"); rect(90, 161, 1, 6, "#c98a3a"); rect(104, 161, 1, 6, "#c98a3a");
+      rect(112, 141, 1, 12, "#8b8ea4"); for (let q = 118; q < DX - 13; q++) px(q, 172 + Math.round(Math.sin(q / 12)), "#0d0a14");
+      // light spill from the windows
+      for (let k = 0; k < 40; k++) if (R() < .6) px(84 + R() * 30, 175 + R() * 6, "#3a2c34");
+      let tx = -1e9, ping = -1e9;
+      const beam = []; for (let t = 0; t < 1; t += .01) beam.push([F[0] - t * 130, F[1] - t * 110]);
+      anims.push(t => {
+        px(112, 140, (t / 600 | 0) % 2 ? "#ff5a5a" : "#5a2020");
+        px(F[0], F[1] - 3, (t / 900 | 0) % 2 ? "#ff6f91" : "#7a2a40");
+        // a satellite crossing the sky every ~40 s
+        const s = (t % 40000) / 40000, sx = -10 + s * 340, sy = 26 + Math.sin(s * 3.1) * -14 + s * 18;
+        if (sx > 0 && sx < W) { px(sx, sy, (t / 400 | 0) % 3 ? "#eef2ff" : "#6f7389"); }
+        const busy = t - tx < 3200;
+        if (busy) { const k = (t - tx) / 22 | 0; beam.forEach(([a, b], i) => { const on = (i + k) % 9 < 3 && i < k * 2; if (on && a > 0 && b > 0) px(a, b, i % 2 ? "#ff8fb0" : "#ffe0ea"); });
+          rect(F[0] - 2, F[1] - 2, 5, 5, (t / 100 | 0) % 2 ? "#ffffff" : "#ff6f91"); rect(86, 161, 9, 6, (t / 160 | 0) % 2 ? "#ffe9b8" : "#ffcf7a"); }
+        const p = (t - ping) / 2400;
+        if (p > 0 && p < 1) for (let r = 0; r < 3; r++) { const rr = (p * 70 + r * 16) % 70; if (rr < 4) continue;
+          for (let a = -2.9; a < -.6; a += 1.6 / rr) px(F[0] + Math.cos(a) * rr, F[1] + Math.sin(a) * rr * .8, rr > 55 ? "#3e3a78" : "#9fd8ff"); }
+      });
+      trig.tx = () => { tx = now(); };
+      trig.ping = () => { ping = now(); };
+      hot.push({ id: "dish", x: DX - 42, y: DY - 40, w: 72, h: 62, tip: "Listen for Voyager" });
+      return { fx: .72, fy: .5 };
     },
   };
 

@@ -30,13 +30,13 @@
   <h2>Keyboard</h2>
   <ul class="list keys">
     <li><span class="k px"><kbd>←</kbd> <kbd>→</kbd></span>Previous / next place</li>
-    <li><span class="k px"><kbd>1</kbd>–<kbd>6</kbd></span>Jump to a place</li>
+    <li><span class="k px"><kbd>1</kbd>–<kbd>7</kbd></span>Jump to a place</li>
     <li><span class="k px"><kbd>M</kbd></span>Menu (arrows to move, Enter to go)</li>
     <li><span class="k px"><kbd>↑</kbd> <kbd>↓</kbd></span>Move between projects or stars, Enter opens</li>
     <li><span class="k px"><kbd>F</kbd></span>Cycle project filters (Mars)</li>
     <li><span class="k px"><kbd>B</kbd> <kbd>Esc</kbd></span>Back / close</li>
     <li><span class="k px"><kbd>E</kbd></span>Poke the easter egg here</li>
-    <li><span class="k px"><kbd>T</kbd></span>Let's talk</li>
+    <li><span class="k px"><kbd>T</kbd></span>Contact (ground station)</li>
     <li><span class="k px"><kbd>?</kbd></span>This list</li>
   </ul>
   <form method="dialog"><button class="pill px">Close</button></form>
@@ -44,13 +44,6 @@
 <div id="toast" class="panel" role="status" hidden></div>
 <form id="uplink" class="panel" hidden><label class="px" for="upmsg">Uplink · type a message for the satellite</label><div><input id="upmsg" maxlength="80" autocomplete="off" placeholder="hello from orbit"><button class="pill px">Transmit</button></div></form>
 <div id="rx" class="panel" hidden></div>
-<dialog id="contact" class="panel">
-  <div class="eyebrow px">Deep-space relay</div>
-  <h2>Let's talk.</h2>
-  <p>Signal takes a while out here, but I read everything.</p>
-  <ul class="list" id="contactList"></ul>
-  <form method="dialog"><button class="pill px">Close</button></form>
-</dialog>
 <script src="data/projects.js"></script>
 <script src="data/site.js"></script>
 <script src="js/scenes.js"></script>

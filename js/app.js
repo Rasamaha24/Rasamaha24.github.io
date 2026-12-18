@@ -1,4 +1,4 @@
-// Router + pages. Routes: #/ #/about #/projects[/<id>|?d=<tag>] #/graph #/log #/next
+// Router + pages. Routes: #/ #/about #/projects[/<id>|?d=<tag>] #/graph #/log #/next #/contact #/gifts (until GIFTS.until)
 (() => {
   const $ = s => document.querySelector(s);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -39,11 +39,14 @@
     // inside the open menu: arrows move, Enter follows the link
     if (!menu.hidden && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); const a = [...menu.querySelectorAll("a")], i = a.indexOf(document.activeElement);
       a[(i + (e.key === "ArrowDown" ? 1 : -1) + a.length) % a.length].focus(); return; }
+    if (current && current.id === "gifts") { const g = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      if (g === "b" || g === "Escape" || g === "ArrowLeft") go(""); else if (/^[1-7]$/.test(g)) go(PLACES[+g - 1].route);
+      else if (g === "ArrowDown" || g === "j") { e.preventDefault(); step(1); } else if (g === "ArrowUp" || g === "k") { e.preventDefault(); step(-1); } else if (g === "?") $("#keys").showModal(); return; }
     const i = PLACES.indexOf(current); if (i < 0) return;
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key, sub = /^#\/projects\/./.test(location.hash);
     if (k === "ArrowRight" && i < PLACES.length - 1) go(PLACES[i + 1].route);
     else if (k === "ArrowLeft" && i > 0) go(PLACES[i - 1].route);
-    else if (/^[1-6]$/.test(k)) go(PLACES[+k - 1].route);
+    else if (/^[1-7]$/.test(k)) go(PLACES[+k - 1].route);
     else if (k === "ArrowDown" || k === "j") { e.preventDefault(); step(1); }
     else if (k === "ArrowUp" || k === "k") { e.preventDefault(); step(-1); }
     else if (k === "m") { setMenu(menu.hidden); if (!menu.hidden) (menu.querySelector("a.on") || menu.querySelector("a")).focus(); }
@@ -51,7 +54,7 @@
     else if (k === "f" && current.id === "mars" && !sub) { const t = [""].concat(Object.keys(TAGS).filter(t => t !== "hardware" && PROJECTS.some(p => p.tags.includes(t))));
       const d = new URLSearchParams(location.hash.split("?")[1] || "").get("d") || ""; const n = t[(t.indexOf(d) + (e.shiftKey ? -1 : 1) + t.length) % t.length]; go("projects" + (n ? "?d=" + n : "")); }
     else if (k === "e") poke();
-    else if (k === "t") $("#contact").showModal();
+    else if (k === "t") go("contact");
     else if (k === "?") $("#keys").showModal();
   });
   function poke() {
@@ -59,10 +62,9 @@
     if (current.id === "mars") Scene.trigger("steer", 160 + Math.random() * 140);
     if (current.id === "sky") Scene.trigger("meteor", 80 + Math.random() * 220, 20 + Math.random() * 120);
   }
-  $("#talk").onclick = () => $("#contact").showModal();
-  const c = SITE.contact, rows = [["Email", c.email && `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`], ["LinkedIn", c.linkedin && `<a href="${esc(c.linkedin)}">${esc(c.linkedin.replace(/^https?:\/\/(www\.)?/, ""))}</a>`],
+  $("#talk").onclick = () => go("contact");
+  const c = SITE.contact, channels = [["Email", c.email && `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`], ["LinkedIn", c.linkedin && `<a href="${esc(c.linkedin)}">${esc(c.linkedin.replace(/^https?:\/\/(www\.)?/, ""))}</a>`],
     ["GitHub", c.github && `<a href="${esc(c.github)}">${esc(c.github.replace(/^https?:\/\//, ""))}</a>`], ["Resume", c.resume && `<a href="${esc(c.resume)}">PDF</a>`]].filter(r => r[1]);
-  $("#contactList").innerHTML = rows.map(([k, v]) => `<li><span class="k px">${k}</span>${v}</li>`).join("");
 
   function chrome(place) {
     const here = PLACES.indexOf(place);
@@ -79,10 +81,15 @@
   const projUrl = p => `#/projects/${p.id}`;
   const district = t => (DISTRICTS[t] || { district: t }).district;
 
+  // Christmas list: live through GIFTS.until (Chicago date), then the page and button disappear.
+  const giftsOn = () => !!window.GIFTS && new Date().toLocaleDateString("en-CA", { timeZone: "America/Chicago" }) <= GIFTS.until;
+  const GIFT_PLACE = { id: "gifts", route: "gifts", n: "Workshop", pg: "Wish list", c: "#c4463c", acc: ["#ffd479", "#ff8a7a"] };
+  const giftSvg = `<svg viewBox="0 0 12 12" width="22" height="22" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="4" width="10" height="7" fill="#c4463c"/><rect x="0" y="3" width="12" height="3" fill="#e05a4e"/><rect x="5" y="3" width="2" height="8" fill="#ffd479"/><rect x="3" y="1" width="2" height="2" fill="#ffd479"/><rect x="7" y="1" width="2" height="2" fill="#ffd479"/></svg>`;
+
   const PAGES = {
     earth() {
       const h = SITE.home;
-      return `<section class="panel box home"><div class="eyebrow px">${h.eyebrow}</div><h1>${h.title}</h1>
+      return `<section class="panel box home">${giftsOn() ? `<a class="giftbtn px" href="#/gifts" title="My Christmas list" aria-label="My Christmas list">${giftSvg}<span>wish list</span></a>` : ""}<div class="eyebrow px">${h.eyebrow}</div><h1>${h.title}</h1>
         <p style="margin-top:14px">${h.body}</p>
         ${h.stats ? `<div class="stats">${h.stats.map(([n, c]) => `<div><span class="num">${esc(n)}</span><span class="cap">${esc(c)}</span></div>`).join("")}</div>` : ""}
         <div class="meta px"><span>Local time<b id="clock">Chicago ${chicago()}</b></span><span>Building<b>${esc(h.building)}</b></span><a href="#/about">Next stop<b>Luna · About →</b></a></div></section>`;
@@ -129,6 +136,27 @@
       return `<section class="panel box" style="max-width:520px"><div class="eyebrow px">05 · Nebula · Build log · 1,344 ly</div><h2>The voyage so far.</h2>
         <p style="margin:10px 0 14px;font-size:15px">Every waypoint is a log entry. The sail keeps moving as I ship.</p>
         <ul class="list">${SITE.log.map(([d, s]) => `<li class="${d === "next" ? "future" : ""}"><span class="k px">${esc(d)}</span>${esc(s)}</li>`).join("")}</ul></section>`;
+    },
+    station() {
+      const bands = ["Research", "Build together", "Veto", "Just saying hi"];
+      return `<section class="panel box contact"><div class="eyebrow px">07 · Ground station · Contact · back home</div><h2>Phone home.</h2>
+        <p style="margin:10px 0 18px">Every trip ends at the dish. Write a message, pick a band, and it goes out on the next pass. I read everything.</p>
+        <form id="txform" class="txform" novalidate>
+          <div class="row2"><label class="px">Callsign<input name="name" autocomplete="name" maxlength="80" placeholder="your name"></label>
+          <label class="px">Return frequency<input name="from" type="email" autocomplete="email" maxlength="120" placeholder="you@somewhere"></label></div>
+          <div class="px lblt">Band</div><div class="chips bands" role="radiogroup" aria-label="Band">${bands.map((b, i) => `<button type="button" class="chip px ${i ? "" : "on"}" role="radio" aria-checked="${!i}">${b}</button>`).join("")}</div>
+          <label class="px">Message<textarea name="msg" rows="5" maxlength="3000" required placeholder="hello from Earth"></textarea></label>
+          <div class="txrow"><span class="px meter" id="meter">0 bits · 0.0 s at Voyager's 160 bit/s</span><button class="pill px txbtn">Transmit ▸</button></div>
+          <div class="px txlog" id="txlog" aria-live="polite"></div>
+        </form></section>
+        <section class="panel box"><div class="eyebrow px">Direct channels</div><ul class="list">${channels.map(([k, v]) => `<li><span class="k px">${k}</span>${v}</li>`).join("")}</ul></section>`;
+    },
+    gifts() {
+      const until = new Date(GIFTS.until + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric" });
+      return `<section class="panel box" style="max-width:600px"><a class="crumb px" href="#/">← Earth</a><div class="eyebrow px">Supply drop · Christmas 2026 · open until ${until}</div><h2>My wish <em>list.</em></h2>
+        <p style="margin-top:10px">For family asking what to get me. Mostly small desk and workshop things; anything here would make me happy.</p></section>
+        <section class="cards gifts">${GIFTS.items.map(g => `<a class="card panel gift${g.big ? " big" : ""}" href="${esc(g.url)}" target="_blank" rel="noopener"><div class="top2 px"><span>${g.big ? "Splurge" : "Cargo"}</span>${g.p ? `<span class="badge">${esc(g.p)}</span>` : ""}</div>
+          <h3>${esc(g.n)}</h3><p>${esc(g.why)}</p><div class="tags px"><span>view ↗</span></div></a>`).join("")}</section>`;
     },
     proxima() {
       return `<section class="panel box home" style="max-width:540px"><div class="eyebrow px">06 · Proxima b · Frontier · 4.24 ly</div><h2>What I want to build next.</h2>
@@ -186,7 +214,32 @@
         setTimeout(() => rx.hidden = true, 9000); }, 1300);
     }, 1600);
   }
+  // ---------- contact: the transmit console ----------
+  function wireContact() {
+    const f = $("#txform"), log = $("#txlog"), meter = $("#meter"), ta = f.msg;
+    let band = "Research";
+    f.querySelectorAll(".bands .chip").forEach(b => b.onclick = () => { f.querySelectorAll(".bands .chip").forEach(o => { o.classList.remove("on"); o.setAttribute("aria-checked", "false"); });
+      b.classList.add("on"); b.setAttribute("aria-checked", "true"); band = b.textContent; });
+    // airtime at Voyager 1's 160 bit/s downlink rate
+    ta.oninput = () => { const bits = new TextEncoder().encode(ta.value).length * 8; meter.textContent = `${bits.toLocaleString()} bits · ${(bits / 160).toFixed(1)} s at Voyager's 160 bit/s`; };
+    f.onsubmit = e => {
+      e.preventDefault(); const msg = ta.value.trim();
+      if (!msg) { log.textContent = "▸ Nothing to send yet. The dish needs a message."; ta.focus(); return; }
+      Scene.trigger("tx");
+      const bin = [...new TextEncoder().encode(msg.slice(0, 24))].map(b => b.toString(2).padStart(8, "0")).join(" ");
+      const lines = ["▸ Slewing to target…", "▸ Encoding · " + bin.slice(0, 44) + "…", "▸ Uplink at 8.4 GHz…"];
+      let i = 0; log.textContent = "";
+      (function next() {
+        if (i < lines.length) { log.textContent = lines[i++]; return setTimeout(next, 750); }
+        if (!c.email) { log.innerHTML = `▸ Relay offline: the mail link is not wired up yet. Find me on <a href="${esc(c.github)}">GitHub</a> for now.`; return; }
+        const body = `${msg}\n\n--\n${f.name.value.trim() || "Anonymous"}${f.from.value.trim() ? " · " + f.from.value.trim() : ""}\nvia malyshev.space ground station`;
+        location.href = `mailto:${c.email}?subject=${encodeURIComponent("[" + band + "] transmission from " + (f.name.value.trim() || "a visitor"))}&body=${encodeURIComponent(body)}`;
+        log.textContent = "▸ Handed off to your mail client. Press send there and it lands.";
+      })();
+    };
+  }
   const EGGS = {
+    dish: () => { Scene.trigger("ping"); toast("<b>Listening.</b> Voyager 1 is now about one light-day away. Its 23-watt radio still reaches dishes like this one, a day late and very faint."); },
     sat: uplink,
     lander: () => { Scene.trigger("hop"); toast("<b>1/6 g.</b> On the Moon a hop this size takes almost two seconds."); },
     sail: () => { Scene.trigger("push"); toast("<b>Laser sail.</b> A ground laser array pushing a gram-scale sail at about 20% of light speed would reach Proxima in roughly 20 years."); },
@@ -231,7 +284,7 @@
   function route() {
     const [path, qs] = location.hash.replace(/^#\/?/, "").split("?"), q = new URLSearchParams(qs || "");
     const [seg, sub] = path.split("/");
-    const place = PLACES.find(p => p.route === (seg || "")) || PLACES[0];
+    const place = seg === "gifts" && giftsOn() ? GIFT_PLACE : PLACES.find(p => p.route === (seg || "")) || PLACES[0];
     const proj = place.id === "mars" && sub ? PROJECTS.find(p => p.id === decodeURIComponent(sub)) : null;
     const sceneArg = place.id === "sky" ? PROJECTS : place.id === "nebula" ? SITE.log : place.id === "mars" ? (proj ? proj.tags[0] : q.get("d") || "") : null;
     const key = place.id + ":" + (place.id === "mars" ? sceneArg : "");
@@ -239,7 +292,7 @@
     setMenu(false); chrome(place);
     document.title = place.id === "earth" ? SITE.name : `${(sub && PROJECTS.find(p => p.id === sub) || {}).title || place.pg} · ${SITE.name}`;
     const swap = () => {
-      view.innerHTML = html; view.classList.remove("enter"); void view.offsetWidth; view.classList.add("enter");
+      view.innerHTML = html; if (place.id === "station") wireContact(); view.classList.remove("enter"); void view.offsetWidth; view.classList.add("enter");
       stage.classList.toggle("dim", place.id === "mars" && !!sub);
       scrollTo(0, 0); requestAnimationFrame(linkCards); view.focus({ preventScroll: true });
     };
