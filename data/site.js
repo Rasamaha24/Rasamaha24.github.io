@@ -79,7 +79,7 @@ window.GIFTS = {
     { n: "Megalodon KB16 macro pad (dark green)", p: "$59", why: "16 hot-swap keys, 3 clickable knobs and a layer display in an aluminium case. Remaps in the browser with VIA, so it works on Linux. Dark green, please.", url: "https://www.keebmonkey.com/products/megalodon-triple-knob-macro-pad?variant=42941861658839" },
     { n: "Thermal Master P1 thermal camera (USB-C)", p: "about $130", why: "Plugs into the phone's USB-C and shows a thermal image on screen (160x120 sensor, 320x240 upscaled). Great for finding hot parts on boards. Get the USB-C version, not Lightning. Upgrade pick: Topdon TC002C Duo (256x192, about $230 to $299).", url: "https://thermalmaster.com/products/thermal-master-p1" },
     { n: "AirGradient ONE air quality monitor (kit)", p: "$138", why: "Real NDIR CO2 sensor plus PM2.5, VOC and NOx, open-source firmware and a local API. The kit is a quick build, which I'd enjoy; assembled is about $230.", url: "https://www.airgradient.com/indoor/" },
-    { n: "Cashmere or merino wool clothing", p: "$50 to $100", why: "A crewneck or quarter-zip for Chicago. Naadam's Original cashmere crewneck (about $98) or Quince's ($50) are the value picks. Ask me for my size.", url: "https://naadam.co/collections/mens" },
+    { n: "Uniqlo cashmere or merino sweater", p: "$40 to $100", why: "A crewneck or quarter-zip for Chicago: Uniqlo's 100% cashmere (about $100) or Extra Fine Merino (about $40). Ask me for my size.", url: "https://www.uniqlo.com/us/en/search?q=men%20cashmere" },
     { n: "UGG slippers", p: "", why: "Warm feet for a Chicago winter.", url: "https://www.ugg.com/men-slippers/" },
     { n: "Cologne", p: "", why: "Scent to be decided.", url: "" },
   ],
