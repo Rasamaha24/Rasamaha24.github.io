@@ -72,6 +72,7 @@ window.GIFTS = {
   until: "2027-01-05",
   items: [
     { n: "UGG slippers", p: "", why: "Warm feet for a Chicago winter.", url: "https://www.ugg.com/men-slippers/" },
+    { n: "Leatherman Wave Plus (black)", p: "$129.95", why: "Full-size multitool: pliers, wire cutters, knife, saw, screwdrivers, all one-hand opening. The black finish, please.", url: "https://www.leatherman.com/collections/customshop/products/wave?variant=43009453162589" },
     { n: "Eleks NK4 Power Console", p: "$59", why: "Six metal toggles, each cutting power to one USB cable, an OLED showing volts and amps, and a 4-port USB 2.0 hub. Needs a 5 V 3 A adapter. Sold out at KeebMonkey on Dec 17, so check stock.", url: "https://www.keebmonkey.com/products/nk4" },
     { n: "Eleksmaker \"Hello\" 6-port USB switch hub", p: "$46.99", why: "In-stock fallback for the NK4 above (one or the other, not both): the same six toggles, power only, no screen or data hub.", url: "https://www.lazylifeshop.com/products/eleksmaker-hello-usb-hub-6-port-usb-switch-controller" },
     { n: "Ulanzi TC001 pixel clock", p: "$45.99", why: "8x32 RGB matrix on open AWTRIX firmware, so it can show anything I send it.", url: "https://www.ulanzi.com/products/ulanzi-pixel-smart-clock-2882" },
@@ -84,7 +85,6 @@ window.GIFTS = {
     { n: "AirGradient ONE air quality monitor (kit)", p: "$138", why: "Real NDIR CO2 sensor plus PM2.5, VOC and NOx, open-source firmware and a local API. The kit is a quick build, which I'd enjoy; assembled is about $230.", url: "https://www.airgradient.com/indoor/" },
     { n: "Seeed reTerminal E1001 e-ink dashboard", p: "about $79", why: "7.5 in e-paper screen with an ESP32-S3 and a battery that lasts months. Shows calendar, weather or anything I send it; works with Home Assistant and TRMNL.", url: "https://www.seeedstudio.com/reTerminal-E1001-p-6534.html" },
     { n: "Cashmere or merino wool clothing", p: "$50 to $100", why: "A crewneck or quarter-zip for Chicago. Naadam's Original cashmere crewneck (about $98) or Quince's ($50) are the value picks. Ask me for my size.", url: "https://naadam.co/collections/mens" },
-    { n: "Leatherman Wave Plus (black)", p: "$129.95", why: "Full-size multitool: pliers, wire cutters, knife, saw, screwdrivers, all one-hand opening. The black finish, please.", url: "https://www.leatherman.com/collections/customshop/products/wave?variant=43009453162589" },
     { n: "Cologne", p: "", why: "Scent to be decided.", url: "" },
     { n: "Seeed reTerminal E1004 color e-ink photo frame", p: "about $280", why: "13.3 in full-colour E Ink (Spectra 6) photo frame with an ESP32-S3 inside, so I can program it. About 6 months per charge.", url: "https://www.seeedstudio.com/reTerminal-E1004-p-6692.html", big: true },
     { n: "Work Louder Creator Micro 2", p: "from $168", why: "The splurge: 4 keys and 2 knobs on my desk.", url: "https://www.worklouder.cc/shop", big: true },
