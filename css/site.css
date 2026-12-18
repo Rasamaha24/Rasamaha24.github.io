@@ -181,3 +181,4 @@ textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; 
 .card.gift.claimed { opacity: .6; }
 .card.gift.claimed .claim { background: transparent; color: var(--dim); border-color: var(--dim); }
 .gnote { color: var(--dim); font-size: 11px; margin: 10px auto 0; }
+.card.gift.claimed h3, .card.gift.claimed p, .card.gift.claimed .badge { text-decoration: line-through; text-decoration-thickness: 2px; }
