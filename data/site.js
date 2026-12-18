@@ -71,7 +71,6 @@ window.DISTRICTS = {
 window.GIFTS = {
   until: "2027-01-05",
   items: [
-    { n: "UGG slippers", p: "", why: "Warm feet for a Chicago winter.", url: "https://www.ugg.com/men-slippers/" },
     { n: "Leatherman Wave Plus (black)", p: "$129.95", why: "Full-size multitool: pliers, wire cutters, knife, saw, screwdrivers, all one-hand opening. The black finish, please.", url: "https://www.leatherman.com/collections/customshop/products/wave?variant=43009453162589" },
     { n: "Seeed reTerminal E1001 e-ink dashboard", p: "about $79", why: "7.5 in e-paper screen with an ESP32-S3 and a battery that lasts months. Shows calendar, weather or anything I send it; works with Home Assistant and TRMNL.", url: "https://www.seeedstudio.com/reTerminal-E1001-p-6534.html" },
     { n: "Seeed reTerminal E1004 color e-ink photo frame", p: "about $280", why: "13.3 in full-colour E Ink (Spectra 6) photo frame with an ESP32-S3 inside, so I can program it. About 6 months per charge.", url: "https://www.seeedstudio.com/reTerminal-E1004-p-6692.html", big: true },
@@ -81,6 +80,7 @@ window.GIFTS = {
     { n: "Thermal Master P1 thermal camera (USB-C)", p: "about $130", why: "Plugs into the phone's USB-C and shows a thermal image on screen (160x120 sensor, 320x240 upscaled). Great for finding hot parts on boards. Get the USB-C version, not Lightning. Upgrade pick: Topdon TC002C Duo (256x192, about $230 to $299).", url: "https://thermalmaster.com/products/thermal-master-p1" },
     { n: "AirGradient ONE air quality monitor (kit)", p: "$138", why: "Real NDIR CO2 sensor plus PM2.5, VOC and NOx, open-source firmware and a local API. The kit is a quick build, which I'd enjoy; assembled is about $230.", url: "https://www.airgradient.com/indoor/" },
     { n: "Cashmere or merino wool clothing", p: "$50 to $100", why: "A crewneck or quarter-zip for Chicago. Naadam's Original cashmere crewneck (about $98) or Quince's ($50) are the value picks. Ask me for my size.", url: "https://naadam.co/collections/mens" },
+    { n: "UGG slippers", p: "", why: "Warm feet for a Chicago winter.", url: "https://www.ugg.com/men-slippers/" },
     { n: "Cologne", p: "", why: "Scent to be decided.", url: "" },
   ],
 };
