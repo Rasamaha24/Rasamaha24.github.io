@@ -86,6 +86,42 @@
   const GIFT_PLACE = { id: "gifts", route: "gifts", n: "Workshop", pg: "Wish list", c: "#c4463c", acc: ["#ffd479", "#ff8a7a"] };
   const giftSvg = `<svg viewBox="0 0 12 12" width="22" height="22" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="4" width="10" height="7" fill="#c4463c"/><rect x="0" y="3" width="12" height="3" fill="#e05a4e"/><rect x="5" y="3" width="2" height="8" fill="#ffd479"/><rect x="3" y="1" width="2" height="2" fill="#ffd479"/><rect x="7" y="1" width="2" height="2" fill="#ffd479"/></svg>`;
 
+  // [gifts] claim backend: fir-gift-claims on dunes via Tailscale Funnel. Claimer names are stored server-side only.
+  const CLAIMS = "https://dunes.tail9ad1f1.ts.net:8443";
+  const giftId = g => g.id || g.n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
+  const myClaims = () => { try { return JSON.parse(localStorage.getItem("mm-gift-claims") || "{}"); } catch (_) { return {}; } };
+  const setMine = m => { try { localStorage.setItem("mm-gift-claims", JSON.stringify(m)); } catch (_) {} };
+  async function wireGifts() {
+    const cards = [...view.querySelectorAll(".card.gift")];
+    let taken = new Set(), down = false;
+    try { taken = new Set((await (await fetch(CLAIMS + "/claims", { cache: "no-store" })).json()).ids); } catch (_) { down = true; }
+    const paint = () => cards.forEach(c => {
+      const id = c.dataset.gid, b = c.querySelector(".claim"), mine = myClaims()[id];
+      c.classList.toggle("claimed", taken.has(id));
+      b.disabled = down || (taken.has(id) && !mine);
+      b.textContent = down ? "claims offline" : mine && taken.has(id) ? "claimed by you · undo" : taken.has(id) ? "claimed ✓" : "I'll get this";
+      b.onclick = async () => {
+        b.disabled = true;
+        try {
+          if (mine && taken.has(id)) {
+            const r = await fetch(CLAIMS + "/unclaim", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, code: mine }) });
+            if (r.ok) { taken.delete(id); const m = myClaims(); delete m[id]; setMine(m); }
+          } else {
+            const name = prompt("Claiming: " + c.querySelector("h3").textContent + "\nYour name (optional, kept private so Michael is surprised):");
+            if (name === null) return paint();
+            const r = await fetch(CLAIMS + "/claim", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, name }) });
+            const j = await r.json();
+            if (r.ok) { taken.add(id); setMine({ ...myClaims(), [id]: j.code }); }
+            else if (r.status === 409) { taken.add(id); alert("Someone already claimed this one."); }
+            else alert("Could not claim right now, try again in a minute.");
+          }
+        } catch (_) { alert("Could not reach the claim server, try again in a minute."); }
+        paint();
+      };
+    });
+    paint();
+  }
+
   const PAGES = {
     earth() {
       const h = SITE.home;
@@ -155,8 +191,9 @@
       const until = new Date(GIFTS.until + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric" });
       return `<section class="panel box" style="max-width:600px"><a class="crumb px" href="#/">← Earth</a><div class="eyebrow px">Supply drop · Christmas 2026 · open until ${until}</div><h2>My wish <em>list.</em></h2>
         <p style="margin-top:10px">For family asking what to get me. Mostly small desk and workshop things; anything here would make me happy.</p></section>
-        <section class="cards gifts">${GIFTS.items.map(g => `<a class="card panel gift${g.big ? " big" : ""}" href="${esc(g.url)}" target="_blank" rel="noopener"><div class="top2 px"><span>${g.big ? "Splurge" : "Cargo"}</span>${g.p ? `<span class="badge">${esc(g.p)}</span>` : ""}</div>
-          <h3>${esc(g.n)}</h3><p>${esc(g.why)}</p><div class="tags px"><span>view ↗</span></div></a>`).join("")}</section>`;
+        <section class="cards gifts">${GIFTS.items.map(g => `<div class="card panel gift${g.big ? " big" : ""}" data-gid="${giftId(g)}"><div class="top2 px"><span>${g.big ? "Splurge" : "Cargo"}</span>${g.p ? `<span class="badge">${esc(g.p)}</span>` : ""}</div>
+          <h3>${esc(g.n)}</h3><p>${esc(g.why)}</p><div class="tags px">${g.url ? `<a href="${esc(g.url)}" target="_blank" rel="noopener">view ↗</a>` : ""}<button class="claim" type="button" disabled>…</button></div></div>`).join("")}</section>
+        <p class="px gnote" style="max-width:960px">Getting something? Tap "I'll get this" so nobody doubles up. Names stay private; you can undo from the same browser.</p></section>`;
     },
     proxima() {
       return `<section class="panel box home" style="max-width:540px"><div class="eyebrow px">06 · Proxima b · Frontier · 4.24 ly</div><h2>What I want to build next.</h2>
@@ -260,7 +297,7 @@
 
   // ---------- Mars: constellation lines between related project cards ----------
   function linkCards() {
-    const box = view.querySelector(".cards"); if (!box) return;
+    const box = view.querySelector(".cards"); if (!box || box.classList.contains("gifts")) return;
     box.querySelector("svg.links")?.remove();
     const cards = [...box.querySelectorAll(".card")]; if (cards.length < 2 || innerWidth < 760) return;
     const B = box.getBoundingClientRect(), R = cards.map(c => { const r = c.getBoundingClientRect(); return { l: r.left - B.left, t: r.top - B.top, r: r.right - B.left, b: r.bottom - B.top, tags: c.dataset.tags.split(","), el: c }; });
@@ -292,7 +329,7 @@
     setMenu(false); chrome(place);
     document.title = place.id === "earth" ? SITE.name : `${(sub && PROJECTS.find(p => p.id === sub) || {}).title || place.pg} · ${SITE.name}`;
     const swap = () => {
-      view.innerHTML = html; if (place.id === "station") wireContact(); view.classList.remove("enter"); void view.offsetWidth; view.classList.add("enter");
+      view.innerHTML = html; if (place.id === "station") wireContact(); if (place.id === "gifts") wireGifts(); view.classList.remove("enter"); void view.offsetWidth; view.classList.add("enter");
       stage.classList.toggle("dim", place.id === "mars" && !!sub);
       scrollTo(0, 0); requestAnimationFrame(linkCards); view.focus({ preventScroll: true });
     };

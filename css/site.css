@@ -173,3 +173,11 @@ textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; 
 .card.gift .tags span { color: var(--accent); border-color: var(--accent); }
 .card.gift.big { border-color: #ffd479; }
 .card.gift { background: rgba(12,10,26,.9); }
+/* [gifts] claim buttons */
+.card.gift .tags { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.card.gift .tags a { color: var(--accent); border: 1px solid var(--accent); padding: 2px 8px; }
+.card.gift .claim { font: inherit; font-size: 11px; padding: 3px 9px; background: #c4463c; color: #ffd479; border: 1px solid #ffd479; cursor: pointer; }
+.card.gift .claim:disabled { cursor: default; opacity: .75; }
+.card.gift.claimed { opacity: .6; }
+.card.gift.claimed .claim { background: transparent; color: var(--dim); border-color: var(--dim); }
+.gnote { color: var(--dim); font-size: 11px; margin: 10px auto 0; }
