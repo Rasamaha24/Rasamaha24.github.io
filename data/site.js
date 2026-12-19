@@ -80,7 +80,7 @@ window.GIFTS = {
     { n: "Thermal Master P1 thermal camera (USB-C)", p: "about $130", why: "Plugs into the phone's USB-C and shows a thermal image on screen (160x120 sensor, 320x240 upscaled). Great for finding hot parts on boards. Get the USB-C version, not Lightning. Upgrade pick: Topdon TC002C Duo (256x192, about $230 to $299).", url: "https://thermalmaster.com/products/thermal-master-p1" },
     { n: "SwitchBot Meter Pro (CO2 Monitor)", p: "about $70", why: "The CO2 meter from the Reysu video: NDIR CO2 sensor plus temperature and humidity on a big e-ink screen, runs on batteries.", url: "https://www.switch-bot.com/products/switchbot-meter-pro-co2-monitor" },
     { n: "Uniqlo cashmere or merino sweater", p: "$40 to $100", why: "A crewneck or quarter-zip for Chicago: Uniqlo's 100% cashmere (about $100) or Extra Fine Merino (about $40). Ask me for my size.", url: "https://www.uniqlo.com/us/en/search?q=men%20cashmere" },
-    { n: "UGG slippers", p: "", why: "Warm feet for a Chicago winter.", url: "https://www.ugg.com/men-slippers/" },
+    { n: "UGG Ascot slippers (men's)", p: "about $130", why: "The suede loafer-style slipper with a wool lining and a rubber sole, so it works for a quick trip outside in a Chicago winter. Ask me for my size.", url: "https://www.ugg.com/men-slippers/ascot/1101110.html" },
     { n: "Cologne", p: "", why: "Scent to be decided.", url: "" },
   ],
 };
